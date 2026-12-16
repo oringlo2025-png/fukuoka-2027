@@ -92,6 +92,12 @@
       border-color: #111827;
     }
 
+    .quick-nav a.nav-day {
+      color: var(--primary);
+      background: var(--primary-soft);
+      border-color: #bfdbfe;
+    }
+
     .quick-nav a.nav-fp {
       color: var(--funpass);
       background: var(--funpass-soft);
@@ -108,12 +114,6 @@
       color: var(--accent);
       background: var(--accent-soft);
       border-color: #fde68a;
-    }
-
-    .quick-nav a.nav-day {
-      color: var(--primary);
-      background: var(--primary-soft);
-      border-color: #bfdbfe;
     }
 
     header {
@@ -165,14 +165,31 @@
       text-decoration: underline;
     }
 
+    .section-divider {
+      margin: 22px 2px 12px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #dbeafe;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #1e3a8a;
+      letter-spacing: 0.02em;
+    }
+
     .summary-card,
-    .day-section {
+    .day-section,
+    .driver-note {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 16px;
       margin-bottom: 14px;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.025);
+    }
+
+    .driver-note {
+      background: #f8fafc;
+      border-style: dashed;
+      border-color: #94a3b8;
     }
 
     /* 收合開關列 */
@@ -199,7 +216,8 @@
     }
 
     .summary-card h2,
-    .day-title {
+    .day-title,
+    .driver-note h3 {
       margin: 0;
       font-size: 1.08rem;
       line-height: 1.38;
@@ -210,12 +228,21 @@
       font-size: 1.15rem;
     }
 
+    .summary-card h2.fp-heading {
+      color: var(--funpass);
+    }
+
     .summary-card h2.jr-heading {
       color: var(--jr);
     }
 
     .summary-card h2.prep-heading {
       color: var(--accent);
+    }
+
+    .driver-note h3 {
+      color: #0f172a;
+      font-size: 1.02rem;
     }
 
     .day-sub {
@@ -239,10 +266,14 @@
       color: var(--primary);
       font-size: 0.82rem;
       font-weight: 700;
-      transition: transform 0.26s ease, background 0.2s ease;
+      transition: transform 0.25s ease, background 0.2s ease;
     }
 
-    .jr-heading + .collapse-icon,
+    .fp-trigger .collapse-icon {
+      background: var(--funpass-soft);
+      color: var(--funpass);
+    }
+
     .jr-trigger .collapse-icon {
       background: var(--jr-soft);
       color: var(--jr);
@@ -253,25 +284,27 @@
       color: var(--accent);
     }
 
+    .driver-trigger .collapse-icon {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
     .collapsible[data-open="false"] .collapse-icon {
       transform: rotate(-90deg);
     }
 
-    /* 平滑收合容器 */
+    /* 平滑收合容器（相容性佳且不卡頓） */
     .collapse-panel {
-      display: grid;
-      grid-template-rows: 1fr;
-      transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+      overflow: hidden;
+      max-height: 5000px;
       opacity: 1;
+      transition: max-height 0.35s ease, opacity 0.25s ease;
     }
 
     .collapsible[data-open="false"] .collapse-panel {
-      grid-template-rows: 0fr;
+      max-height: 0;
       opacity: 0;
-    }
-
-    .collapse-inner {
-      overflow: hidden;
+      pointer-events: none;
     }
 
     .collapse-body {
@@ -614,21 +647,6 @@
       color: #991b1b;
     }
 
-    .driver-note {
-      background: #f8fafc;
-      border: 1px dashed #94a3b8;
-      border-radius: 12px;
-      padding: 14px 16px;
-      margin-top: 16px;
-      font-size: 0.9rem;
-    }
-
-    .driver-note h3 {
-      margin: 0 0 8px;
-      font-size: 1rem;
-      color: #0f172a;
-    }
-
     .driver-note a {
       color: var(--primary);
       word-break: break-all;
@@ -698,7 +716,8 @@
       }
 
       .summary-card,
-      .day-section {
+      .day-section,
+      .driver-note {
         padding: 20px 26px;
         margin-bottom: 18px;
       }
@@ -718,17 +737,17 @@
 <body>
   <div class="container">
     <nav class="quick-nav" aria-label="快速跳轉與收合控制">
-      <button type="button" class="nav-action-btn" id="toggleAllDaysBtn">全部展開／收合</button>
-      <a class="nav-fp" href="#funpass-summary" data-open-target="funpass-summary">FunPASS</a>
-      <a class="nav-jr" href="#jr-summary" data-open-target="jr-summary">JR 班次</a>
-      <a class="nav-prep" href="#pre-trip-checklist" data-open-target="pre-trip-checklist">行前清單</a>
+      <button type="button" class="nav-action-btn" id="toggleAllSectionsBtn">全部展開／收合</button>
       <a class="nav-day" href="#day-1" data-open-target="day-1">2/13 D1</a>
       <a class="nav-day" href="#day-2" data-open-target="day-2">2/14 D2</a>
       <a class="nav-day" href="#day-3" data-open-target="day-3">2/15 D3</a>
       <a class="nav-day" href="#day-4" data-open-target="day-4">2/16 D4</a>
       <a class="nav-day" href="#day-5" data-open-target="day-5">2/17 D5</a>
       <a class="nav-day" href="#day-6" data-open-target="day-6">2/18 D6</a>
-      <a href="#driver-note">司機小抄</a>
+      <a class="nav-fp" href="#funpass-summary" data-open-target="funpass-summary">FunPASS</a>
+      <a class="nav-jr" href="#jr-summary" data-open-target="jr-summary">JR 班次</a>
+      <a class="nav-prep" href="#pre-trip-checklist" data-open-target="pre-trip-checklist">行前清單</a>
+      <a href="#driver-note" data-open-target="driver-note">司機小抄</a>
     </nav>
 
     <header>
@@ -745,7 +764,7 @@
         </div>
         <div class="meta-box">
           <strong>住宿地點</strong>
-          〒812-0043 福岡市博多區公寓民宿 4-11-25<br>
+          〒812-0043 福岡市博多區堅粕 4-11-25<br>
           <a href="https://www.google.com/maps/place/33%C2%B035'44.2%22N+130%C2%B025'25.6%22E/@33.5956192,130.4237823,17z/data=!3m1!4b1!4m4!3m3!8m2!3d33.5956192!4d130.4237823?entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer">開啟 Google 地圖座標（33.5956192, 130.4237823）</a>
         </div>
         <div class="meta-box">
@@ -755,10 +774,417 @@
       </div>
     </header>
 
-    <section class="summary-card collapsible" id="funpass-summary" data-collapse-id="funpass-summary" data-open="true">
+    <div class="section-divider">每日時間軸行程（Day 1 ～ Day 6）</div>
+
+    <!-- Day 1 -->
+    <section class="day-section collapsible day-card" id="day-1" data-collapse-id="day-1" data-open="true">
       <button type="button" class="collapse-trigger" aria-expanded="true">
         <span class="collapse-heading-group">
-          <h2>九州 FunPASS「全域 7 合 1」分配與兌換總則</h2>
+          <h2 class="day-title">Day 1｜2/13（週六）抵達福岡・博多夜色</h2>
+          <span class="day-sub">動線：福岡機場 → 民宿公寓 → 博多站周邊</span>
+        </span>
+        <span class="collapse-icon" aria-hidden="true">▾</span>
+      </button>
+      <div class="collapse-panel">
+        <div class="collapse-inner">
+          <div class="collapse-body">
+            <div class="timeline">
+              <div class="event">
+                <span class="time">18:00</span>
+                <div class="event-title">抵達福岡機場國際線航廈</div>
+                <div class="map-links">
+                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Fukuoka+Airport+International+Terminal" target="_blank" rel="noopener noreferrer">📍 地圖</a>
+                </div>
+                <p class="event-desc">辦理入境審查與領取行李，前往國際線計程車乘車處。</p>
+              </div>
+              <div class="event">
+                <span class="time">18:45 – 19:00</span>
+                <div class="event-title">搭計程車前往民宿公寓辦理入住</div>
+                <div class="map-links">
+                  <a class="map-link" href="https://www.google.com/maps/place/33%C2%B035'44.2%22N+130%C2%B025'25.6%22E/@33.5956192,130.4237823,17z/data=!3m1!4b1!4m4!3m3!8m2!3d33.5956192!4d130.4237823?entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer">📍 民宿座標</a>
+                </div>
+                <p class="event-desc">車程約 10～15 分鐘（車資約 ¥1,500～¥2,000），出示日文地址或 Google 地圖座標給司機，放妥行李後稍作休息。</p>
+              </div>
+              <div class="event">
+                <span class="time">20:00 – 22:00</span>
+                <div class="event-title">博多站周邊晚餐與初步採買</div>
+                <div class="map-links">
+                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Hakata+Station+Chikushi+Exit" target="_blank" rel="noopener noreferrer">📍 博多站筑紫口</a>
+                </div>
+                <p class="event-desc">步行約 8 分鐘至博多站筑紫口／博多一番街／DEITOS。週六晚間人潮較多，建議選擇翻桌率較快的豚骨拉麵或提前預約牛腸鍋，並順路在超商或車站售票機儲值 Suica／ICOCA。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Day 2 -->
+    <section class="day-section collapsible day-card" id="day-2" data-collapse-id="day-2" data-open="true">
+      <button type="button" class="collapse-trigger" aria-expanded="true">
+        <span class="collapse-heading-group">
+          <h2 class="day-title">Day 2｜2/14（週日・情人節）福岡市區慢步＋中午回民宿公寓小憩＋約會晚餐</h2>
+          <span class="day-sub">動線：櫛田神社・川端通 → 回民宿公寓小憩 → 午晚餐／喝咖啡 → 大濠公園／天神 → 博多運河城 → 晚餐</span>
+        </span>
+        <span class="collapse-icon" aria-hidden="true">▾</span>
+      </button>
+      <div class="collapse-panel">
+        <div class="collapse-inner">
+          <div class="collapse-body">
+            <div class="timeline">
+              <div class="event">
+                <span class="time">10:00 – 11:45</span>
+                <div class="event-title">櫛田神社參拜 &amp; 川端通商店街散步</div>
+                <div class="map-links">
+                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Kushida+Shrine+Fukuoka" target="_blank" rel="noopener noreferrer">📍 櫛田神社</a>
+                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Kawabata+Shopping+Arcade+Fukuoka" target="_blank" rel="noopener noreferrer">📍 川端通</a>
+                </div>
+                <p class="event-desc">感受博多信仰中心氛圍，逛有頂蓋的川端通商店街與老字號點心店，隨後往博多站／民宿公寓方向走回。</p>
+              </div>
+              <div class="event">
+                <span class="time">12:00 – 13:45</span>
+                <div class="event-title">回民宿公寓小憩休息</div>
+                <div class="map-links">
+                  <a class="map-link" href="https://www.google.com/maps/place/33%C2%B035'44.2%22N+130%C2%B025'25.6%22E/@33.5956192,130.4237823,17z/data=!3m1!4b1!4m4!3m3!8m2!3d33.5956192!4d130.4237823?entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer">📍 民宿公寓</a>
+                </div>
+                <p class="event-desc">留出約 1.5 小時回住宿洗把臉、小睡補眠與整理隨身物品，同時避開週日中午 12:00 市區餐廳最尖峰排隊人潮；記得設鬧鐘為晚上情人節晚餐留出緩衝時間。</p>
+              </div>
+              <div class="event">
+                <span class="time">14:00 – 15:15</span>
+                <div class="event-title">出門享用較晚的午餐或喝咖啡補充體力</div>
+                <div class="map-links">
+                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Tenjin+Fukuoka" target="_blank" rel="noopener noreferrer">📍 天神</a>
+                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Nakasu+Fukuoka" target="_blank" rel="noopener noreferrer">📍 中洲</a>
+                </div>
+                <p class="event-desc">小睡後出門，視餓度在博多站周邊、中洲或天神先吃一頓較晚的午餐或輕食咖啡，避免下午逛街沒體力。</p>
+              </div>
+              <div class="event">
+                <span class="time">15:15 – 16:45</span>
+                <div class="event-title">大濠公園湖畔散步 或 天神地下街／百貨逛街</div>
+                <div class="map-links">
+                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Ohori+Park+Fukuoka" target="_blank" rel="noopener noreferrer">📍 大濠公園</a>
+                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Tenjin+Underground+Mall" target="_blank" rel="noopener noreferrer">📍 天神地下街</a>
+                </div>
+                <p class="event-desc">在寬闊的大濠公園散步，或逛室內天神地下街、大丸福岡天神店，之後順向往博多運河城移動（不再折返民宿公寓）。</p>
+              </div>
+              <div class="event">
+                <span class="time">17:00 – 18:45</span>
+                <div class="event-title">博多運河城 散步與欣賞水舞燈光秀</div>
+                <div class="map-links">
+                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Canal+City+Hakata" target="_blank" rel="noopener noreferrer">📍 博多運河城</a>
+                </div>
+                <p class="event-desc">避開情人節福岡塔電梯排隊人潮，改在開放空間的博多運河城輕鬆散步、逛街並欣賞整點水舞，距離晚上餐廳也更近。</p>
+              </div>
+              <div class="event">
+                <span class="time">19:00 – 21:00</span>
+                <div class="event-title">情人節晚餐：博多站「くうてん」或天神景觀餐廳</div>
+                <div class="map-links">
+                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=JR+Hakata+City+Kooten" target="_blank" rel="noopener noreferrer">📍 くうてん</a>
+                </div>
+                <p class="event-desc">行程不趕時間，可從容準時抵達提前預訂好的餐廳享用晚餐。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Day 3 -->
+    <section class="day-section collapsible day-card" id="day-3" data-collapse-id="day-3" data-open="true">
+      <button type="button" class="collapse-trigger" aria-expanded="true">
+        <span class="collapse-heading-group">
+          <h2 class="day-title">Day 3｜2/15（週一）門司港懷舊漫遊＋THE OUTLETS 北九州</h2>
+          <span class="day-sub">動線：博多站 → JR 門司港站 → JR 太空世界站（Outlet）→ 博多站</span>
+        </span>
+        <span class="collapse-icon" aria-hidden="true">▾</span>
+      </button>
+      <div class="collapse-panel">
+        <div class="collapse-inner">
+          <div class="collapse-body">
+            <div class="timeline">
+              <div class="event jr">
+                <span class="time">09:00 – 10:20</span>
+                <div class="event-title">
+                  博多站從容出發，搭 JR 前往門司港站
+                  <span class="tag-jr">JR 廣域 2 日券・Day 1</span>
+                </div>
+                <div class="map-links">
+                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Mojiko+Station" target="_blank" rel="noopener noreferrer">📍 門司港站</a>
+                </div>
+                <p class="event-desc">搭 <strong>09:00 博多發 特急「音速 9 號」自由席</strong>至小倉站轉乘 JR 鹿兒島本線前往終點「門司港站」（總車程約 1～1.5 小時；備選 08:20 音速 7 號或 09:21 音速 11 號自由席）。</p>
+                <div class="inline-tip jr">
+                  <strong>JR 小抄：</strong>走人工剪票口出示電子票券＋護照，搭「音速號」請找<strong>自由席車廂</strong>，勿搭新幹線。
+                </div>
+              </div>
+              <div class="event funpass">
+                <span class="time">10:30 – 14:15</span>
+                <div class="event-title">
+                  門司港懷舊區慢遊＋午餐「門司港燒咖哩」（含 3.75 小時充裕時間）
+                  <span class="tag-fp">FunPASS 必遊 ×2（免預約）</span>
+                </div>
+                <div class="map-links">
+                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Kyushu+Railway+History+Museum" target="_blank" rel="noopener noreferrer">📍 九州鐵道紀念館</a>
+                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Mojiko+Retro+Observation+Room" target="_blank" rel="noopener noreferrer">📍 門司港懷舊展望室</a>
+                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Old+Moji+Mitsui+Club" target="_blank" rel="noopener noreferrer">📍 舊門司三井俱樂部</a>
+                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Mojiko+Retro+Baked+Curry" target="_blank" rel="noopener noreferrer">📍 門司港燒咖哩</a>
+                </div>
+                <p class="event-desc">免預約，直接至<strong>九州鐵道紀念館</strong>與<strong>門司港懷舊展望室</strong>售票櫃檯出示 APP 動態 QR Code 換票入場（至此正式起算 14 天效期），並可悠閒散步舊門司三井俱樂部與享用名物「燒咖哩」。</p>
+              </div>
+              <div class="event jr">
+                <span class="time">14:30 – 20:00</span>
+                <div class="event-title">
+                  搭 JR 前往 THE OUTLETS KITAKYUSHU 完整逛街、退稅與晚餐
+                  <span class="tag-jr">JR 廣域 2 日券</span>
+                </div>
+                <div class="map-links">
+                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=THE+OUTLETS+KITAKYUSHU" target="_blank" rel="noopener noreferrer">📍 THE OUTLETS 北九州</a>
+                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Space+World+Station" target="_blank" rel="noopener noreferrer">📍 太空世界站</a>
+                </div>
+                <p class="event-desc">從門司港搭 <strong>JR 鹿兒島本線普通／快速（約 14:30 左右班次）</strong>至「太空世界站（スペースワールド）」（車程約 25～35 分鐘，出站步行 2 分鐘即達）。抵達後先開啟 FunPASS APP「購物優惠券」專區至 1 樓服務台確認折價券，<strong>享有近 5 小時充裕時間逛街、辦退稅並在美食街吃晚餐</strong>，一路逛到 20:00 閉館。</p>
+              </div>
+              <div class="event jr">
+                <span class="time">20:15 – 21:35 左右</span>
+                <div class="event-title">
+                  搭 JR 返回博多站
+                  <span class="tag-jr">JR 廣域 2 日券</span>
+                </div>
+                <div class="map-links">
+                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Hakata+Station" target="_blank" rel="noopener noreferrer">📍 博多站</a>
+                </div>
+                <p class="event-desc">約 20:15 左右搭 <strong>JR 鹿兒島本線普通／快速</strong>返回博多站（車程約 1 小時 10 分～1 小時 20 分，約 21:25～21:35 左右抵達），或視班次於小倉轉乘特急「音速號」自由席；此段為晚間回民宿休息時間，多 10～20 分鐘不影響行程。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Day 4 -->
+    <section class="day-section collapsible day-card" id="day-4" data-collapse-id="day-4" data-open="true">
+      <button type="button" class="collapse-trigger" aria-expanded="true">
+        <span class="collapse-heading-group">
+          <h2 class="day-title">Day 4｜2/16（週二）上午小倉城＋下午回民宿公寓補眠＋晚上唐吉訶德採買</h2>
+          <span class="day-sub">動線：博多站 → 小倉城／庭園 → 博多午餐 → 回民宿公寓小睡 → 博多晚餐・唐吉訶德中洲店</span>
+        </span>
+        <span class="collapse-icon" aria-hidden="true">▾</span>
+      </button>
+      <div class="collapse-panel">
+        <div class="collapse-inner">
+          <div class="collapse-body">
+            <div class="timeline">
+              <div class="event jr">
+                <span class="time">09:00 – 09:50</span>
+                <div class="event-title">
+                  博多站搭乘 JR 前往小倉站／西小倉站
+                  <span class="tag-jr">JR 廣域 2 日券・Day 2</span>
+                </div>
+                <div class="map-links">
+                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Kokura+Station" target="_blank" rel="noopener noreferrer">📍 小倉站</a>
+                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Nishi-Kokura+Station" target="_blank" rel="noopener noreferrer">📍 西小倉站</a>
+                </div>
+                <p class="event-desc">搭乘 <strong>09:00 博多發 特急「音速 9 號」自由席</strong>前往小倉站（車程約 45～55 分鐘，約 09:45～09:50 抵達），步行約 15 分鐘剛好銜接 10:00 參觀小倉城（備選：08:20 音速 7 號自由席）。</p>
+              </div>
+              <div class="event funpass">
+                <span class="time">10:00 – 12:00</span>
+                <div class="event-title">
+                  參觀小倉城與小倉城庭園（停留約 1.5～2 小時）
+                  <span class="tag-fp">FunPASS 必遊 ×2（免預約）</span>
+                  <span class="tag-warn">限 17:00 前兌換</span>
+                </div>
+                <div class="map-links">
+                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Kokura+Castle" target="_blank" rel="noopener noreferrer">📍 小倉城</a>
+                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Kokura+Castle+Garden" target="_blank" rel="noopener noreferrer">📍 小倉城庭園</a>
+                </div>
+                <p class="event-desc">至兩館售票櫃檯出示 APP 動態 QR Code 兌換入場門票，體驗天守閣互動展示與日式庭園景致（慢慢逛約 1.5～2 小時），上午造訪完全不用擔心 17:00 兌換期限。</p>
+              </div>
+              <div class="event jr">
+                <span class="time">12:00 – 14:00</span>
+                <div class="event-title">
+                  搭 JR 返回博多站享用午餐
+                  <span class="tag-jr">JR 廣域 2 日券</span>
+                </div>
+                <div class="map-links">
+                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Hakata+Station" target="_blank" rel="noopener noreferrer">📍 博多站</a>
+                </div>
+                <p class="event-desc">搭乘 <strong>12:00～12:30 左右發車之特急「音速號」自由席</strong>返回博多站（約 45～55 分鐘），在博多站周邊輕鬆享用午餐。</p>
+              </div>
+              <div class="event">
+                <span class="time">14:15 – 17:30</span>
+                <div class="event-title">回民宿公寓小睡補眠、自由放空</div>
+                <div class="map-links">
+                  <a class="map-link" href="https://www.google.com/maps/place/33%C2%B035'44.2%22N+130%C2%B025'25.6%22E/@33.5956192,130.4237823,17z/data=!3m1!4b1!4m4!3m3!8m2!3d33.5956192!4d130.4237823?entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer">📍 民宿公寓</a>
+                </div>
+                <p class="event-desc">因為海濱百道區已集中到 Day 5，這天整個下午都能在民宿公寓好好補眠與充電，為晚間逛街採購養足精神。</p>
+              </div>
+              <div class="event">
+                <span class="time">18:00 – 21:30</span>
+                <div class="event-title">晚餐 ＆ 唐吉訶德中洲店（MEGA／大型分店）免稅大採購</div>
+                <div class="map-links">
+                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=DON+QUIJOTE+Nakasu+Fukuoka" target="_blank" rel="noopener noreferrer">📍 唐吉訶德中洲店</a>
+                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Nakasu+Yatai+Fukuoka" target="_blank" rel="noopener noreferrer">📍 中洲屋台街</a>
+                </div>
+                <p class="event-desc">先在博多站或中洲享用晚餐，再搭地鐵至中洲川端站（4 號出口直結）逛 <strong>24 小時營業的唐吉訶德中洲店</strong>。週二平日晚間結帳與退稅較順暢（<strong>務必攜帶護照正本</strong>辦理未稅滿 ¥5,000 免稅），逛完也可順路走看那珂川河畔與中洲屋台夜色，提著戰利品搭計程車回民宿公寓只要約 10 分鐘。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Day 5 -->
+    <section class="day-section collapsible day-card" id="day-5" data-collapse-id="day-5" data-open="true">
+      <button type="button" class="collapse-trigger" aria-expanded="true">
+        <span class="collapse-heading-group">
+          <h2 class="day-title">Day 5｜2/17（週三）太宰府賞梅＋中午小睡＋傍晚 teamLab 接晚上福岡塔</h2>
+          <span class="day-sub">動線：博多站 → 太宰府天滿宮／梅花／梅枝餅 → 民宿公寓小睡 → BOSS E・ZO（teamLab）→ 福岡塔夜景 → 美食街晚餐</span>
+        </span>
+        <span class="collapse-icon" aria-hidden="true">▾</span>
+      </button>
+      <div class="collapse-panel">
+        <div class="collapse-inner">
+          <div class="collapse-body">
+            <div class="timeline">
+              <div class="event">
+                <span class="time">08:00 – 08:50</span>
+                <div class="event-title">早出門前往太宰府</div>
+                <div class="map-links">
+                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Dazaifu+Tenmangu+Shrine" target="_blank" rel="noopener noreferrer">📍 太宰府天滿宮</a>
+                </div>
+                <p class="event-desc">為預留中午回民宿公寓小睡時間，建議 08:00 左右由博多巴士總站（1F 11 號乘車處）搭西鐵「旅人」直達巴士（約 40～50 分鐘，刷 Suica／ICOCA 即可）前往太宰府。</p>
+              </div>
+              <div class="event">
+                <span class="time">09:00 – 11:00</span>
+                <div class="event-title">太宰府天滿宮賞梅、散步與吃梅枝餅</div>
+                <div class="map-links">
+                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Dazaifu+Tenmangu+Omotesando" target="_blank" rel="noopener noreferrer">📍 太宰府表參道</a>
+                </div>
+                <p class="event-desc">2 月中旬正值太宰府紅白梅花盛開期，上午悠閒參拜、看梅花與神木「飛梅」、逛表參道並品嚐現烤梅枝餅（建議直接穿好平底運動鞋，方便下午進 teamLab）。</p>
+              </div>
+              <div class="event">
+                <span class="time">11:00 – 12:00</span>
+                <div class="event-title">返回博多站／順路帶午餐回民宿公寓</div>
+                <div class="map-links">
+                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Hakata+Station" target="_blank" rel="noopener noreferrer">📍 博多站</a>
+                </div>
+                <p class="event-desc">搭巴士或電車返回博多站（約 40～50 分鐘），可順便外帶午餐或簡單用餐後走回民宿公寓。</p>
+              </div>
+              <div class="event">
+                <span class="time">12:00 – 14:45</span>
+                <div class="event-title">回民宿公寓休息／小睡補眠</div>
+                <div class="map-links">
+                  <a class="map-link" href="https://www.google.com/maps/place/33%C2%B035'44.2%22N+130%C2%B025'25.6%22E/@33.5956192,130.4237823,17z/data=!3m1!4b1!4m4!3m3!8m2!3d33.5956192!4d130.4237823?entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer">📍 民宿公寓</a>
+                </div>
+                <p class="event-desc">留出約 2.5 小時洗把臉、小睡補眠與整理隨身物品，充飽電後再出發前往海濱百道區。</p>
+              </div>
+              <div class="event">
+                <span class="time">15:00 – 15:35</span>
+                <div class="event-title">前往海濱百道區 BOSS E・ZO FUKUOKA</div>
+                <div class="map-links">
+                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=BOSS+E+ZO+FUKUOKA" target="_blank" rel="noopener noreferrer">📍 BOSS E・ZO FUKUOKA</a>
+                </div>
+                <p class="event-desc">從博多站搭地鐵至唐人町站步行（或搭公車直達），約 25～35 分鐘抵達（刷 Suica／ICOCA）。</p>
+              </div>
+              <div class="event funpass">
+                <span class="time">15:45 – 17:15</span>
+                <div class="event-title">
+                  傍晚體驗：BOSS E・ZO 5 樓 teamLab 森林美術館
+                  <span class="tag-fp">精選景點（免預約）</span>
+                </div>
+                <div class="map-links">
+                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=teamLab+Forest+Fukuoka" target="_blank" rel="noopener noreferrer">📍 teamLab 森林美術館</a>
+                </div>
+                <p class="event-desc">前往 <strong>5 樓入口</strong>掃碼核銷入場（平日營業時間一般為 <strong>11:00 – 19:00</strong>，通常 <strong>18:30 停止最終入場</strong>；15:45 入場非常充裕，入館前建議先去洗手間）。</p>
+                <div class="inline-tip warn">
+                  <strong>服裝規定：</strong>館內有斜坡與不平整互動地面，<strong>嚴禁穿著高跟鞋、涼鞋或拖鞋</strong>，請穿平底運動鞋。
+                </div>
+              </div>
+              <div class="event funpass">
+                <span class="time">17:30 – 18:45</span>
+                <div class="event-title">
+                  晚上重頭戲：步行至福岡塔欣賞海灣與城市夜景
+                  <span class="tag-fp">FunPASS 必遊</span>
+                  <span class="tag-warn">須提前 APP 預約</span>
+                </div>
+                <div class="map-links">
+                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Fukuoka+Tower" target="_blank" rel="noopener noreferrer">📍 福岡塔</a>
+                </div>
+                <p class="event-desc">從 BOSS E・ZO 步行約 10～15 分鐘即達福岡塔，同區一次走完不奔波！<strong>週三平日晚間電梯免久候</strong>，17:30 後上塔剛好迎接 18:00 左右的日落餘暉與璀璨夜景。</p>
+                <div class="inline-tip">
+                  <strong>兌換提醒：</strong>出發前在九州 FunPASS APP 預約 <strong>2/17（週三）</strong>入場日期；抵達 1 樓售票處出示預約後的動態 QR Code 換票入場。
+                </div>
+              </div>
+              <div class="event funpass">
+                <span class="time">19:00 – 20:30</span>
+                <div class="event-title">
+                  晚餐：走回 BOSS E・ZO 3 樓美食街兌換指定餐飲
+                  <span class="tag-fp">深度體驗（免預約）</span>
+                </div>
+                <div class="map-links">
+                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=BOSS+E+ZO+FUKUOKA" target="_blank" rel="noopener noreferrer">📍 BOSS E・ZO 美食街</a>
+                </div>
+                <p class="event-desc">看完夜景步行約 10 分鐘返回 BOSS E・ZO FUKUOKA <strong>3 樓美食街</strong>，點餐前出示 APP 動態 QR Code 兌換合作餐廳指定套餐，餐後搭公車或計程車返回博多站／民宿公寓整理行李。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Day 6 -->
+    <section class="day-section collapsible day-card" id="day-6" data-collapse-id="day-6" data-open="true">
+      <button type="button" class="collapse-trigger" aria-expanded="true">
+        <span class="collapse-heading-group">
+          <h2 class="day-title">Day 6｜2/18（週四）悠閒早餐・賦歸台灣</h2>
+          <span class="day-sub">動線：民宿公寓 → 博多站 → 福岡機場國際線 → 桃園 T1</span>
+        </span>
+        <span class="collapse-icon" aria-hidden="true">▾</span>
+      </button>
+      <div class="collapse-panel">
+        <div class="collapse-inner">
+          <div class="collapse-body">
+            <div class="timeline">
+              <div class="event">
+                <span class="time">09:30</span>
+                <div class="event-title">辦理退房並寄放行李</div>
+                <div class="map-links">
+                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Hakata+Station+Coin+Lockers" target="_blank" rel="noopener noreferrer">📍 博多站寄物</a>
+                </div>
+                <p class="event-desc">將行李寄放於博多站置物櫃／寄放處，或直接攜帶前往機場。</p>
+              </div>
+              <div class="event">
+                <span class="time">10:30 – 11:45</span>
+                <div class="event-title">博多站周邊早午餐</div>
+                <div class="map-links">
+                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=DACOMECCA+Hakata" target="_blank" rel="noopener noreferrer">📍 DACOMECCA 博多</a>
+                </div>
+                <p class="event-desc">可安排排隊麵包店或博多站內明太子料理作為回台前最後一餐。</p>
+              </div>
+              <div class="event">
+                <span class="time">12:15 – 12:30</span>
+                <div class="event-title">前往福岡機場國際線航廈</div>
+                <div class="map-links">
+                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Fukuoka+Airport+International+Terminal" target="_blank" rel="noopener noreferrer">📍 福岡機場國際線</a>
+                </div>
+                <p class="event-desc">由博多站搭計程車或機場接駁巴士前往國際線航廈，建議 12:30 前抵達辦理報到、托運與退稅手續。</p>
+              </div>
+              <div class="event">
+                <span class="time">15:00 – 16:40</span>
+                <div class="event-title">搭乘星宇航空 JX843 返抵桃園機場第一航廈</div>
+                <p class="event-desc">15:00 起飛，預計 16:40 抵達桃園 T1，結束六天五夜福岡旅程。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider">票券規則、行前清單與小抄資訊</div>
+
+    <!-- FunPASS 總則 -->
+    <section class="summary-card collapsible fp-trigger" id="funpass-summary" data-collapse-id="funpass-summary" data-open="true">
+      <button type="button" class="collapse-trigger" aria-expanded="true">
+        <span class="collapse-heading-group">
+          <h2 class="fp-heading">九州 FunPASS「全域 7 合 1」分配與兌換總則</h2>
           <span class="day-sub">必遊 5 選 5・精選 1 選 1・深度體驗 1 選 1・兌換規則</span>
         </span>
         <span class="collapse-icon" aria-hidden="true">▾</span>
@@ -777,7 +1203,7 @@
               <span class="badge badge-funpass">必遊 ⑤ 福岡塔（Day 5 晚上・需預約）</span>
               <span class="badge badge-funpass">精選 1 選 1：teamLab 森林美術館（Day 5 傍晚・穿平底鞋）</span>
               <span class="badge badge-funpass">深度 1 選 1：BOSS E・ZO 指定餐飲（Day 5 晚餐）</span>
-              <span class="badge badge-note">Day 2 / 4 / 5 中午皆可回公寓民宿小憩補眠・海濱百道區集中於 Day 5</span>
+              <span class="badge badge-note">Day 2 / 4 / 5 中午皆可回民宿公寓小憩補眠・海濱百道區集中於 Day 5</span>
             </div>
 
             <div class="rules-box">
@@ -852,7 +1278,7 @@
                 <tr>
                   <td data-label="日期 / 時段"><strong>Day 4（2/16）</strong> 12:00 – 12:30 左右</td>
                   <td data-label="起訖區間">小倉 → 博多</td>
-                  <td data-label="班次安排">搭乘 <strong>特急「音速號」自由席（往博多方向）</strong>，約 12:00～12:30 左右班次返回博多站（約 45～55 分），回博多用餐後回公寓民宿小睡休息。</td>
+                  <td data-label="班次安排">搭乘 <strong>特急「音速號」自由席（往博多方向）</strong>，約 12:00～12:30 左右班次返回博多站（約 45～55 分），回博多用餐後回民宿公寓小睡休息。</td>
                   <td data-label="備註">兩日來回北九州 JR 原價約 ¥7,000 上下，用 ¥3,500 二日券已省下一半。</td>
                 </tr>
               </tbody>
@@ -972,425 +1398,35 @@
       </div>
     </section>
 
-    <!-- Day 1 -->
-    <section class="day-section collapsible day-card" id="day-1" data-collapse-id="day-1" data-open="true">
+    <aside class="driver-note collapsible driver-trigger" id="driver-note" data-collapse-id="driver-note" data-open="true">
       <button type="button" class="collapse-trigger" aria-expanded="true">
         <span class="collapse-heading-group">
-          <h2 class="day-title">Day 1｜2/13（週六）抵達福岡・博多夜色</h2>
-          <span class="day-sub">動線：福岡機場 → 公寓民宿 → 博多站周邊</span>
+          <h3>計程車司機小抄（住宿地址與座標）</h3>
+          <span class="day-sub">福岡市博多區堅粕 4-11-25｜日文地址與地圖連結</span>
         </span>
         <span class="collapse-icon" aria-hidden="true">▾</span>
       </button>
       <div class="collapse-panel">
         <div class="collapse-inner">
           <div class="collapse-body">
-            <div class="timeline">
-              <div class="event">
-                <span class="time">18:00</span>
-                <div class="event-title">抵達福岡機場國際線航廈</div>
-                <div class="map-links">
-                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Fukuoka+Airport+International+Terminal" target="_blank" rel="noopener noreferrer">📍 地圖</a>
-                </div>
-                <p class="event-desc">辦理入境審查與領取行李，前往國際線計程車乘車處。</p>
-              </div>
-              <div class="event">
-                <span class="time">18:45 – 19:00</span>
-                <div class="event-title">搭計程車前往公寓民宿辦理入住</div>
-                <div class="map-links">
-                  <a class="map-link" href="https://www.google.com/maps/place/33%C2%B035'44.2%22N+130%C2%B025'25.6%22E/@33.5956192,130.4237823,17z/data=!3m1!4b1!4m4!3m3!8m2!3d33.5956192!4d130.4237823?entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer">📍 民宿座標</a>
-                </div>
-                <p class="event-desc">車程約 10～15 分鐘（車資約 ¥1,500～¥2,000），出示日文地址或 Google 地圖座標給司機，放妥行李後稍作休息。</p>
-              </div>
-              <div class="event">
-                <span class="time">20:00 – 22:00</span>
-                <div class="event-title">博多站周邊晚餐與初步採買</div>
-                <div class="map-links">
-                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Hakata+Station+Chikushi+Exit" target="_blank" rel="noopener noreferrer">📍 博多站筑紫口</a>
-                </div>
-                <p class="event-desc">步行約 8 分鐘至博多站筑紫口／博多一番街／DEITOS。週六晚間人潮較多，建議選擇翻桌率較快的豚骨拉麵或提前預約牛腸鍋，並順路在超商或車站售票機儲值 Suica／ICOCA。</p>
-              </div>
-            </div>
+            <p style="margin: 0 0 8px;">
+              運転手さん、こちらの住所までお願いします。<br>
+              <strong>〒812-0043 福岡県福岡市博多区堅粕4-11-25</strong>（かたかす 4ちょうめ 11-25）<br>
+              座標：33°35'44.2"N 130°25'25.6"E（33.5956192, 130.4237823）
+            </p>
+            <p style="margin: 0;">
+              地圖連結：<a href="https://www.google.com/maps/place/33%C2%B035'44.2%22N+130%C2%B025'25.6%22E/@33.5956192,130.4237823,17z/data=!3m1!4b1!4m4!3m3!8m2!3d33.5956192!4d130.4237823?entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer">Google Maps 位置</a>
+            </p>
           </div>
         </div>
       </div>
-    </section>
-
-    <!-- Day 2 -->
-    <section class="day-section collapsible day-card" id="day-2" data-collapse-id="day-2" data-open="true">
-      <button type="button" class="collapse-trigger" aria-expanded="true">
-        <span class="collapse-heading-group">
-          <h2 class="day-title">Day 2｜2/14（週日・情人節）福岡市區慢步＋中午回公寓民宿小憩＋約會晚餐</h2>
-          <span class="day-sub">動線：櫛田神社・川端通 → 回公寓民宿小憩 → 午晚餐／喝咖啡 → 大濠公園／天神 → 博多運河城 → 晚餐</span>
-        </span>
-        <span class="collapse-icon" aria-hidden="true">▾</span>
-      </button>
-      <div class="collapse-panel">
-        <div class="collapse-inner">
-          <div class="collapse-body">
-            <div class="timeline">
-              <div class="event">
-                <span class="time">10:00 – 11:45</span>
-                <div class="event-title">櫛田神社參拜 &amp; 川端通商店街散步</div>
-                <div class="map-links">
-                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Kushida+Shrine+Fukuoka" target="_blank" rel="noopener noreferrer">📍 櫛田神社</a>
-                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Kawabata+Shopping+Arcade+Fukuoka" target="_blank" rel="noopener noreferrer">📍 川端通</a>
-                </div>
-                <p class="event-desc">感受博多信仰中心氛圍，逛有頂蓋的川端通商店街與老字號點心店，隨後往博多站／公寓民宿方向走回。</p>
-              </div>
-              <div class="event">
-                <span class="time">12:00 – 13:45</span>
-                <div class="event-title">回公寓民宿小憩休息</div>
-                <div class="map-links">
-                  <a class="map-link" href="https://www.google.com/maps/place/33%C2%B035'44.2%22N+130%C2%B025'25.6%22E/@33.5956192,130.4237823,17z/data=!3m1!4b1!4m4!3m3!8m2!3d33.5956192!4d130.4237823?entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer">📍 公寓民宿</a>
-                </div>
-                <p class="event-desc">留出約 1.5 小時回住宿洗把臉、小睡補眠與整理隨身物品，同時避開週日中午 12:00 市區餐廳最尖峰排隊人潮；記得設鬧鐘為晚上情人節晚餐留出緩衝時間。</p>
-              </div>
-              <div class="event">
-                <span class="time">14:00 – 15:15</span>
-                <div class="event-title">出門享用較晚的午餐或喝咖啡補充體力</div>
-                <div class="map-links">
-                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Tenjin+Fukuoka" target="_blank" rel="noopener noreferrer">📍 天神</a>
-                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Nakasu+Fukuoka" target="_blank" rel="noopener noreferrer">📍 中洲</a>
-                </div>
-                <p class="event-desc">小睡後出門，視餓度在博多站周邊、中洲或天神先吃一頓較晚的午餐或輕食咖啡，避免下午逛街沒體力。</p>
-              </div>
-              <div class="event">
-                <span class="time">15:15 – 16:45</span>
-                <div class="event-title">大濠公園湖畔散步 或 天神地下街／百貨逛街</div>
-                <div class="map-links">
-                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Ohori+Park+Fukuoka" target="_blank" rel="noopener noreferrer">📍 大濠公園</a>
-                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Tenjin+Underground+Mall" target="_blank" rel="noopener noreferrer">📍 天神地下街</a>
-                </div>
-                <p class="event-desc">在寬闊的大濠公園散步，或逛室內天神地下街、大丸福岡天神店，之後順向往博多運河城移動（不再折返公寓民宿）。</p>
-              </div>
-              <div class="event">
-                <span class="time">17:00 – 18:45</span>
-                <div class="event-title">博多運河城 散步與欣賞水舞燈光秀</div>
-                <div class="map-links">
-                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Canal+City+Hakata" target="_blank" rel="noopener noreferrer">📍 博多運河城</a>
-                </div>
-                <p class="event-desc">避開情人節福岡塔電梯排隊人潮，改在開放空間的博多運河城輕鬆散步、逛街並欣賞整點水舞，距離晚上餐廳也更近。</p>
-              </div>
-              <div class="event">
-                <span class="time">19:00 – 21:00</span>
-                <div class="event-title">情人節晚餐：博多站「くうてん」或天神景觀餐廳</div>
-                <div class="map-links">
-                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=JR+Hakata+City+Kooten" target="_blank" rel="noopener noreferrer">📍 くうてん</a>
-                </div>
-                <p class="event-desc">行程不趕時間，可從容準時抵達提前預訂好的餐廳享用晚餐。</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Day 3 -->
-    <section class="day-section collapsible day-card" id="day-3" data-collapse-id="day-3" data-open="true">
-      <button type="button" class="collapse-trigger" aria-expanded="true">
-        <span class="collapse-heading-group">
-          <h2 class="day-title">Day 3｜2/15（週一）門司港懷舊漫遊＋THE OUTLETS 北九州</h2>
-          <span class="day-sub">動線：博多站 → JR 門司港站 → JR 太空世界站（Outlet）→ 博多站</span>
-        </span>
-        <span class="collapse-icon" aria-hidden="true">▾</span>
-      </button>
-      <div class="collapse-panel">
-        <div class="collapse-inner">
-          <div class="collapse-body">
-            <div class="timeline">
-              <div class="event jr">
-                <span class="time">09:00 – 10:20</span>
-                <div class="event-title">
-                  博多站從容出發，搭 JR 前往門司港站
-                  <span class="tag-jr">JR 廣域 2 日券・Day 1</span>
-                </div>
-                <div class="map-links">
-                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Mojiko+Station" target="_blank" rel="noopener noreferrer">📍 門司港站</a>
-                </div>
-                <p class="event-desc">搭 <strong>09:00 博多發 特急「音速 9 號」自由席</strong>至小倉站轉乘 JR 鹿兒島本線前往終點「門司港站」（總車程約 1～1.5 小時；備選 08:20 音速 7 號或 09:21 音速 11 號自由席）。</p>
-                <div class="inline-tip jr">
-                  <strong>JR 小抄：</strong>走人工剪票口出示電子票券＋護照，搭「音速號」請找<strong>自由席車廂</strong>，勿搭新幹線。
-                </div>
-              </div>
-              <div class="event funpass">
-                <span class="time">10:30 – 14:15</span>
-                <div class="event-title">
-                  門司港懷舊區慢遊＋午餐「門司港燒咖哩」（含 3.75 小時充裕時間）
-                  <span class="tag-fp">FunPASS 必遊 ×2（免預約）</span>
-                </div>
-                <div class="map-links">
-                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Kyushu+Railway+History+Museum" target="_blank" rel="noopener noreferrer">📍 九州鐵道紀念館</a>
-                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Mojiko+Retro+Observation+Room" target="_blank" rel="noopener noreferrer">📍 門司港懷舊展望室</a>
-                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Old+Moji+Mitsui+Club" target="_blank" rel="noopener noreferrer">📍 舊門司三井俱樂部</a>
-                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Mojiko+Retro+Baked+Curry" target="_blank" rel="noopener noreferrer">📍 門司港燒咖哩</a>
-                </div>
-                <p class="event-desc">免預約，直接至<strong>九州鐵道紀念館</strong>與<strong>門司港懷舊展望室</strong>售票櫃檯出示 APP 動態 QR Code 換票入場（至此正式起算 14 天效期），並可悠閒散步舊門司三井俱樂部與享用名物「燒咖哩」。</p>
-              </div>
-              <div class="event jr">
-                <span class="time">14:30 – 20:00</span>
-                <div class="event-title">
-                  搭 JR 前往 THE OUTLETS KITAKYUSHU 完整逛街、退稅與晚餐
-                  <span class="tag-jr">JR 廣域 2 日券</span>
-                </div>
-                <div class="map-links">
-                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=THE+OUTLETS+KITAKYUSHU" target="_blank" rel="noopener noreferrer">📍 THE OUTLETS 北九州</a>
-                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Space+World+Station" target="_blank" rel="noopener noreferrer">📍 太空世界站</a>
-                </div>
-                <p class="event-desc">從門司港搭 <strong>JR 鹿兒島本線普通／快速（約 14:30 左右班次）</strong>至「太空世界站（スペースワールド）」（車程約 25～35 分鐘，出站步行 2 分鐘即達）。抵達後先開啟 FunPASS APP「購物優惠券」專區至 1 樓服務台確認折價券，<strong>享有近 5 小時充裕時間逛街、辦退稅並在美食街吃晚餐</strong>，一路逛到 20:00 閉館。</p>
-              </div>
-              <div class="event jr">
-                <span class="time">20:15 – 21:35 左右</span>
-                <div class="event-title">
-                  搭 JR 返回博多站
-                  <span class="tag-jr">JR 廣域 2 日券</span>
-                </div>
-                <div class="map-links">
-                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Hakata+Station" target="_blank" rel="noopener noreferrer">📍 博多站</a>
-                </div>
-                <p class="event-desc">約 20:15 左右搭 <strong>JR 鹿兒島本線普通／快速</strong>返回博多站（車程約 1 小時 10 分～1 小時 20 分，約 21:25～21:35 左右抵達），或視班次於小倉轉乘特急「音速號」自由席；此段為晚間回民宿休息時間，多 10～20 分鐘不影響行程。</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Day 4 -->
-    <section class="day-section collapsible day-card" id="day-4" data-collapse-id="day-4" data-open="true">
-      <button type="button" class="collapse-trigger" aria-expanded="true">
-        <span class="collapse-heading-group">
-          <h2 class="day-title">Day 4｜2/16（週二）上午小倉城＋下午回公寓民宿補眠＋晚上唐吉訶德採買</h2>
-          <span class="day-sub">動線：博多站 → 小倉城／庭園 → 博多午餐 → 回公寓民宿小睡 → 博多晚餐・唐吉訶德中洲店</span>
-        </span>
-        <span class="collapse-icon" aria-hidden="true">▾</span>
-      </button>
-      <div class="collapse-panel">
-        <div class="collapse-inner">
-          <div class="collapse-body">
-            <div class="timeline">
-              <div class="event jr">
-                <span class="time">09:00 – 09:50</span>
-                <div class="event-title">
-                  博多站搭乘 JR 前往小倉站／西小倉站
-                  <span class="tag-jr">JR 廣域 2 日券・Day 2</span>
-                </div>
-                <div class="map-links">
-                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Kokura+Station" target="_blank" rel="noopener noreferrer">📍 小倉站</a>
-                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Nishi-Kokura+Station" target="_blank" rel="noopener noreferrer">📍 西小倉站</a>
-                </div>
-                <p class="event-desc">搭乘 <strong>09:00 博多發 特急「音速 9 號」自由席</strong>前往小倉站（車程約 45～55 分鐘，約 09:45～09:50 抵達），步行約 15 分鐘剛好銜接 10:00 參觀小倉城（備選：08:20 音速 7 號自由席）。</p>
-              </div>
-              <div class="event funpass">
-                <span class="time">10:00 – 12:00</span>
-                <div class="event-title">
-                  參觀小倉城與小倉城庭園（停留約 1.5～2 小時）
-                  <span class="tag-fp">FunPASS 必遊 ×2（免預約）</span>
-                  <span class="tag-warn">限 17:00 前兌換</span>
-                </div>
-                <div class="map-links">
-                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Kokura+Castle" target="_blank" rel="noopener noreferrer">📍 小倉城</a>
-                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Kokura+Castle+Garden" target="_blank" rel="noopener noreferrer">📍 小倉城庭園</a>
-                </div>
-                <p class="event-desc">至兩館售票櫃檯出示 APP 動態 QR Code 兌換入場門票，體驗天守閣互動展示與日式庭園景致（慢慢逛約 1.5～2 小時），上午造訪完全不用擔心 17:00 兌換期限。</p>
-              </div>
-              <div class="event jr">
-                <span class="time">12:00 – 14:00</span>
-                <div class="event-title">
-                  搭 JR 返回博多站享用午餐
-                  <span class="tag-jr">JR 廣域 2 日券</span>
-                </div>
-                <div class="map-links">
-                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Hakata+Station" target="_blank" rel="noopener noreferrer">📍 博多站</a>
-                </div>
-                <p class="event-desc">搭乘 <strong>12:00～12:30 左右發車之特急「音速號」自由席</strong>返回博多站（約 45～55 分鐘），在博多站周邊輕鬆享用午餐。</p>
-              </div>
-              <div class="event">
-                <span class="time">14:15 – 17:30</span>
-                <div class="event-title">回公寓民宿小睡補眠、自由放空</div>
-                <div class="map-links">
-                  <a class="map-link" href="https://www.google.com/maps/place/33%C2%B035'44.2%22N+130%C2%B025'25.6%22E/@33.5956192,130.4237823,17z/data=!3m1!4b1!4m4!3m3!8m2!3d33.5956192!4d130.4237823?entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer">📍 公寓民宿</a>
-                </div>
-                <p class="event-desc">因為海濱百道區已集中到 Day 5，這天整個下午都能在公寓民宿好好補眠與充電，為晚間逛街採購養足精神。</p>
-              </div>
-              <div class="event">
-                <span class="time">18:00 – 21:30</span>
-                <div class="event-title">晚餐 ＆ 唐吉訶德中洲店（MEGA／大型分店）免稅大採購</div>
-                <div class="map-links">
-                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=DON+QUIJOTE+Nakasu+Fukuoka" target="_blank" rel="noopener noreferrer">📍 唐吉訶德中洲店</a>
-                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Nakasu+Yatai+Fukuoka" target="_blank" rel="noopener noreferrer">📍 中洲屋台街</a>
-                </div>
-                <p class="event-desc">先在博多站或中洲享用晚餐，再搭地鐵至中洲川端站（4 號出口直結）逛 <strong>24 小時營業的唐吉訶德中洲店</strong>。週二平日晚間結帳與退稅較順暢（<strong>務必攜帶護照正本</strong>辦理未稅滿 ¥5,000 免稅），逛完也可順路走看那珂川河畔與中洲屋台夜色，提著戰利品搭計程車回公寓民宿只要約 10 分鐘。</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Day 5 -->
-    <section class="day-section collapsible day-card" id="day-5" data-collapse-id="day-5" data-open="true">
-      <button type="button" class="collapse-trigger" aria-expanded="true">
-        <span class="collapse-heading-group">
-          <h2 class="day-title">Day 5｜2/17（週三）太宰府賞梅＋中午小睡＋傍晚 teamLab 接晚上福岡塔</h2>
-          <span class="day-sub">動線：博多站 → 太宰府天滿宮／梅花／梅枝餅 → 公寓民宿小睡 → BOSS E・ZO（teamLab）→ 福岡塔夜景 → 美食街晚餐</span>
-        </span>
-        <span class="collapse-icon" aria-hidden="true">▾</span>
-      </button>
-      <div class="collapse-panel">
-        <div class="collapse-inner">
-          <div class="collapse-body">
-            <div class="timeline">
-              <div class="event">
-                <span class="time">08:00 – 08:50</span>
-                <div class="event-title">早出門前往太宰府</div>
-                <div class="map-links">
-                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Dazaifu+Tenmangu+Shrine" target="_blank" rel="noopener noreferrer">📍 太宰府天滿宮</a>
-                </div>
-                <p class="event-desc">為預留中午回公寓民宿小睡時間，建議 08:00 左右由博多巴士總站（1F 11 號乘車處）搭西鐵「旅人」直達巴士（約 40～50 分鐘，刷 Suica／ICOCA 即可）前往太宰府。</p>
-              </div>
-              <div class="event">
-                <span class="time">09:00 – 11:00</span>
-                <div class="event-title">太宰府天滿宮賞梅、散步與吃梅枝餅</div>
-                <div class="map-links">
-                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Dazaifu+Tenmangu+Omotesando" target="_blank" rel="noopener noreferrer">📍 太宰府表參道</a>
-                </div>
-                <p class="event-desc">2 月中旬正值太宰府紅白梅花盛開期，上午悠閒參拜、看梅花與神木「飛梅」、逛表參道並品嚐現烤梅枝餅（建議直接穿好平底運動鞋，方便下午進 teamLab）。</p>
-              </div>
-              <div class="event">
-                <span class="time">11:00 – 12:00</span>
-                <div class="event-title">返回博多站／順路帶午餐回公寓民宿</div>
-                <div class="map-links">
-                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Hakata+Station" target="_blank" rel="noopener noreferrer">📍 博多站</a>
-                </div>
-                <p class="event-desc">搭巴士或電車返回博多站（約 40～50 分鐘），可順便外帶午餐或簡單用餐後走回公寓民宿。</p>
-              </div>
-              <div class="event">
-                <span class="time">12:00 – 14:45</span>
-                <div class="event-title">回公寓民宿休息／小睡補眠</div>
-                <div class="map-links">
-                  <a class="map-link" href="https://www.google.com/maps/place/33%C2%B035'44.2%22N+130%C2%B025'25.6%22E/@33.5956192,130.4237823,17z/data=!3m1!4b1!4m4!3m3!8m2!3d33.5956192!4d130.4237823?entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer">📍 公寓民宿</a>
-                </div>
-                <p class="event-desc">留出約 2.5 小時洗把臉、小睡補眠與整理隨身物品，充飽電後再出發前往海濱百道區。</p>
-              </div>
-              <div class="event">
-                <span class="time">15:00 – 15:35</span>
-                <div class="event-title">前往海濱百道區 BOSS E・ZO FUKUOKA</div>
-                <div class="map-links">
-                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=BOSS+E+ZO+FUKUOKA" target="_blank" rel="noopener noreferrer">📍 BOSS E・ZO FUKUOKA</a>
-                </div>
-                <p class="event-desc">從博多站搭地鐵至唐人町站步行（或搭公車直達），約 25～35 分鐘抵達（刷 Suica／ICOCA）。</p>
-              </div>
-              <div class="event funpass">
-                <span class="time">15:45 – 17:15</span>
-                <div class="event-title">
-                  傍晚體驗：BOSS E・ZO 5 樓 teamLab 森林美術館
-                  <span class="tag-fp">精選景點（免預約）</span>
-                </div>
-                <div class="map-links">
-                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=teamLab+Forest+Fukuoka" target="_blank" rel="noopener noreferrer">📍 teamLab 森林美術館</a>
-                </div>
-                <p class="event-desc">前往 <strong>5 樓入口</strong>掃碼核銷入場（平日營業時間一般為 <strong>11:00 – 19:00</strong>，通常 <strong>18:30 停止最終入場</strong>；15:45 入場非常充裕，入館前建議先去洗手間）。</p>
-                <div class="inline-tip warn">
-                  <strong>服裝規定：</strong>館內有斜坡與不平整互動地面，<strong>嚴禁穿著高跟鞋、涼鞋或拖鞋</strong>，請穿平底運動鞋。
-                </div>
-              </div>
-              <div class="event funpass">
-                <span class="time">17:30 – 18:45</span>
-                <div class="event-title">
-                  晚上重頭戲：步行至福岡塔欣賞海灣與城市夜景
-                  <span class="tag-fp">FunPASS 必遊</span>
-                  <span class="tag-warn">須提前 APP 預約</span>
-                </div>
-                <div class="map-links">
-                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Fukuoka+Tower" target="_blank" rel="noopener noreferrer">📍 福岡塔</a>
-                </div>
-                <p class="event-desc">從 BOSS E・ZO 步行約 10～15 分鐘即達福岡塔，同區一次走完不奔波！<strong>週三平日晚間電梯免久候</strong>，17:30 後上塔剛好迎接 18:00 左右的日落餘暉與璀璨夜景。</p>
-                <div class="inline-tip">
-                  <strong>兌換提醒：</strong>出發前在九州 FunPASS APP 預約 <strong>2/17（週三）</strong>入場日期；抵達 1 樓售票處出示預約後的動態 QR Code 換票入場。
-                </div>
-              </div>
-              <div class="event funpass">
-                <span class="time">19:00 – 20:30</span>
-                <div class="event-title">
-                  晚餐：走回 BOSS E・ZO 3 樓美食街兌換指定餐飲
-                  <span class="tag-fp">深度體驗（免預約）</span>
-                </div>
-                <div class="map-links">
-                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=BOSS+E+ZO+FUKUOKA" target="_blank" rel="noopener noreferrer">📍 BOSS E・ZO 美食街</a>
-                </div>
-                <p class="event-desc">看完夜景步行約 10 分鐘返回 BOSS E・ZO FUKUOKA <strong>3 樓美食街</strong>，點餐前出示 APP 動態 QR Code 兌換合作餐廳指定套餐，餐後搭公車或計程車返回博多站／公寓民宿整理行李。</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Day 6 -->
-    <section class="day-section collapsible day-card" id="day-6" data-collapse-id="day-6" data-open="true">
-      <button type="button" class="collapse-trigger" aria-expanded="true">
-        <span class="collapse-heading-group">
-          <h2 class="day-title">Day 6｜2/18（週四）悠閒早餐・賦歸台灣</h2>
-          <span class="day-sub">動線：公寓民宿 → 博多站 → 福岡機場國際線 → 桃園 T1</span>
-        </span>
-        <span class="collapse-icon" aria-hidden="true">▾</span>
-      </button>
-      <div class="collapse-panel">
-        <div class="collapse-inner">
-          <div class="collapse-body">
-            <div class="timeline">
-              <div class="event">
-                <span class="time">09:30</span>
-                <div class="event-title">辦理退房並寄放行李</div>
-                <div class="map-links">
-                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Hakata+Station+Coin+Lockers" target="_blank" rel="noopener noreferrer">📍 博多站寄物</a>
-                </div>
-                <p class="event-desc">將行李寄放於博多站置物櫃／寄放處，或直接攜帶前往機場。</p>
-              </div>
-              <div class="event">
-                <span class="time">10:30 – 11:45</span>
-                <div class="event-title">博多站周邊早午餐</div>
-                <div class="map-links">
-                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=DACOMECCA+Hakata" target="_blank" rel="noopener noreferrer">📍 DACOMECCA 博多</a>
-                </div>
-                <p class="event-desc">可安排排隊麵包店或博多站內明太子料理作為回台前最後一餐。</p>
-              </div>
-              <div class="event">
-                <span class="time">12:15 – 12:30</span>
-                <div class="event-title">前往福岡機場國際線航廈</div>
-                <div class="map-links">
-                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Fukuoka+Airport+International+Terminal" target="_blank" rel="noopener noreferrer">📍 福岡機場國際線</a>
-                </div>
-                <p class="event-desc">由博多站搭計程車或機場接駁巴士前往國際線航廈，建議 12:30 前抵達辦理報到、托運與退稅手續。</p>
-              </div>
-              <div class="event">
-                <span class="time">15:00 – 16:40</span>
-                <div class="event-title">搭乘星宇航空 JX843 返抵桃園機場第一航廈</div>
-                <p class="event-desc">15:00 起飛，預計 16:40 抵達桃園 T1，結束六天五夜福岡旅程。</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <aside class="driver-note" id="driver-note">
-      <h3>計程車司機小抄（住宿地址與座標）</h3>
-      <p style="margin: 0 0 8px;">
-        運転手さん、こちらの住所までお願いします。<br>
-        <strong>〒812-0043 福岡県福岡市博多区堅粕4-11-25</strong>（かたかす 4ちょうめ 11-25）<br>
-        座標：33°35'44.2"N 130°25'25.6"E（33.5956192, 130.4237823）
-      </p>
-      <p style="margin: 0;">
-        地圖連結：<a href="https://www.google.com/maps/place/33%C2%B035'44.2%22N+130%C2%B025'25.6%22E/@33.5956192,130.4237823,17z/data=!3m1!4b1!4m4!3m3!8m2!3d33.5956192!4d130.4237823?entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer">Google Maps 位置</a>
-      </p>
     </aside>
   </div>
 
   <script>
     (function () {
       const chkStorageKey = "fukuoka_2027_plan_a_checklist_v1";
-      const openStorageKey = "fukuoka_2027_plan_a_collapse_v1";
+      const openStorageKey = "fukuoka_2027_plan_a_collapse_v3";
 
       let savedChecks = {};
       let savedOpen = {};
@@ -1427,19 +1463,20 @@
 
         const trigger = el.querySelector(":scope > .collapse-trigger");
         if (trigger) {
-          trigger.addEventListener("click", () => {
+          trigger.addEventListener("click", (e) => {
+            e.preventDefault();
             const currentOpen = el.getAttribute("data-open") === "true";
             setCollapsibleState(el, !currentOpen, true);
           });
         }
       });
 
-      const toggleAllBtn = document.getElementById("toggleAllDaysBtn");
+      const toggleAllBtn = document.getElementById("toggleAllSectionsBtn");
       if (toggleAllBtn) {
         toggleAllBtn.addEventListener("click", () => {
-          const dayCards = Array.from(document.querySelectorAll(".day-card"));
-          const anyClosed = dayCards.some((card) => card.getAttribute("data-open") !== "true");
-          dayCards.forEach((card) => setCollapsibleState(card, anyClosed, true));
+          const allCollapsible = Array.from(document.querySelectorAll(".collapsible"));
+          const anyClosed = allCollapsible.some((sec) => sec.getAttribute("data-open") !== "true");
+          allCollapsible.forEach((sec) => setCollapsibleState(sec, anyClosed, true));
         });
       }
 
@@ -1469,3 +1506,4 @@
   </script>
 </body>
 </html>
+```[cite: 1]
